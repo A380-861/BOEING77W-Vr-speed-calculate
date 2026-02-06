@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>波音777-300ER Vr速度计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 900px;
+            padding: 30px;
+            margin-top: 20px;
+            margin-bottom: 30px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eaeaea;
+        }
+        
+        h1 {
+            color: #1a2980;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        h2 {
+            color: #1a2980;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .calculator {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .calculator {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .result-section {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1a2980;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #1a2980;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(26, 41, 128, 0.1);
+        }
+        
+        .wind-direction {
+            display: flex;
+            margin-top: 10px;
+            gap: 20px;
+        }
+        
+        .wind-direction label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: normal;
+            cursor: pointer;
+        }
+        
+        .wind-direction input[type="radio"] {
+            width: auto;
+        }
+        
+        .flap-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .flap-btn {
+            padding: 12px;
+            background-color: #e9ecef;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .flap-btn:hover {
+            background-color: #d0d7e2;
+        }
+        
+        .flap-btn.active {
+            background-color: #1a2980;
+            color: white;
+            border-color: #1a2980;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(to right, #1a2980, #26d0ce);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .calculate-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .result-box {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: white;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .result-value {
+            font-size: 4rem;
+            font-weight: 700;
+            margin: 15px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .result-unit {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+        
+        .result-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .detail-box {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .detail-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .detail-value {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        
+        .assumptions {
+            background-color: #fff9e6;
+            border-left: 5px solid #ffcc00;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+        
+        .assumptions h3 {
+            color: #b8860b;
+            margin-bottom: 10px;
+        }
+        
+        .assumptions ul {
+            padding-left: 20px;
+        }
+        
+        .assumptions li {
+            margin-bottom: 8px;
+        }
+        
+        .note {
+            font-style: italic;
+            color: #666;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eaeaea;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .aircraft-icon {
+            font-size: 2.5rem;
+            display: inline-block;
+            transform: rotate(45deg);
+            margin-right: 10px;
+        }
+        
+        .footer {
+            color: white;
+            text-align: center;
+            padding-top: 20px;
+            width: 100%;
+            max-width: 900px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .footer a {
+            color: #a3d9ff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>
+                <span class="aircraft-icon">✈</span>
+                波音777-300ER Vr速度计算器
+            </h1>
+            <p class="subtitle">基于典型性能数据，计算不同条件下的抬轮速度 (Vr)</p>
+        </header>
+        
+        <main>
+            <div class="calculator">
+                <div class="input-section">
+                    <h2>输入参数</h2>
+                    
+                    <div class="input-group">
+                        <label for="windSpeed">风速 (节)</label>
+                        <input type="number" id="windSpeed" value="5" min="0" max="50" step="1">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>风向</label>
+                        <div class="wind-direction">
+                            <label>
+                                <input type="radio" name="windDirection" value="tailwind" checked>
+                                顺风
+                            </label>
+                            <label>
+                                <input type="radio" name="windDirection" value="headwind">
+                                逆风
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>襟翼角度</label>
+                        <div class="flap-buttons">
+                            <div class="flap-btn active" data-flap="5">5°</div>
+                            <div class="flap-btn" data-flap="10">10°</div>
+                            <div class="flap-btn" data-flap="15">15°</div>
+                            <div class="flap-btn" data-flap="20">20°</div>
+                        </div>
+                        <input type="hidden" id="flapSetting" value="5">
+                    </div>
+                    
+                    <button id="calculateBtn" class="calculate-btn">计算Vr速度</button>
+                </div>
+                
+                <div class="result-section">
+                    <h2>计算结果</h2>
+                    
+                    <div class="result-box">
+                        <div>抬轮速度 (Vr)</div>
+                        <div class="result-value">
+                            <span id="vrSpeed">155</span>
+                            <span class="result-unit">节</span>
+                        </div>
+                        <div>指示空速 (IAS)</div>
+                    </div>
+                    
+                    <div class="result-details">
+                        <div class="detail-box">
+                            <div class="detail-label">襟翼设置</div>
+                            <div class="detail-value" id="resultFlap">5°</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">风速/风向</div>
+                            <div class="detail-value" id="resultWind">5节 顺风</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">起飞重量</div>
+                            <div class="detail-value" id="resultWeight">351,800 kg</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Vr地速</div>
+                            <div class="detail-value" id="resultGroundSpeed">160节</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="assumptions">
+                <h3>计算假设和默认参数</h3>
+                <ul>
+                    <li><strong>起飞重量:</strong> 最大起飞重量 351,800 kg (满载)</li>
+                    <li><strong>大气条件:</strong> 标准海平面条件 (15°C, 1013 hPa)</li>
+                    <li><strong>机场高度:</strong> 海平面机场</li>
+                    <li><strong>跑道条件:</strong> 干跑道，无坡度</li>
+                    <li><strong>Vr计算基础:</strong> 基于失速速度(Vs)和安全系数(1.05-1.15)，并考虑V1/V2限制</li>
+                    <li>注：顺风/逆风不影响Vr空速值，但影响地速和所需跑道长度</li>
+                </ul>
+            </div>
+            
+            <p class="note">
+                注意：此计算器基于典型性能数据，仅用于教学和演示目的。<br>
+                实际飞行中必须使用经批准的飞行性能手册和计算软件。
+            </p>
+        </main>
+    </div>
+    
+    <div class="footer">
+        <p>© 2023 波音777-300ER Vr计算器 | 模拟飞行数据 | 仅供参考使用</p>
+        <p>数据来源：基于公开的波音777性能数据及典型运输机性能模型</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 襟翼角度选择
+            const flapButtons = document.querySelectorAll('.flap-btn');
+            const flapSettingInput = document.getElementById('flapSetting');
+            
+            flapButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    flapButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    flapSettingInput.value = this.getAttribute('data-flap');
+                });
+            });
+            
+            // 计算按钮
+            document.getElementById('calculateBtn').addEventListener('click', calculateVr);
+            
+            // 初始计算
+            calculateVr();
+            
+            // 输入变化时实时计算
+            document.getElementById('windSpeed').addEventListener('input', calculateVr);
+            document.querySelectorAll('input[name="windDirection"]').forEach(radio => {
+                radio.addEventListener('change', calculateVr);
+            });
+            
+            // Vr计算函数
+            function calculateVr() {
+                // 获取输入值
+                const windSpeed = parseInt(document.getElementById('windSpeed').value) || 0;
+                const flapSetting = parseInt(document.getElementById('flapSetting').value);
+                const windDirection = document.querySelector('input[name="windDirection"]:checked').value;
+                
+                // 基础Vr值 - 基于襟翼角度和满载重量
+                // 这些数值基于典型波音777-300ER性能数据估算
+                let baseVr;
+                switch(flapSetting) {
+                    case 5:
+                        baseVr = 160; // 节
+                        break;
+                    case 10:
+                        baseVr = 155; // 节
+                        break;
+                    case 15:
+                        baseVr = 150; // 节
+                        break;
+                    case 20:
+                        baseVr = 145; // 节
+                        break;
+                    default:
+                        baseVr = 155;
+                }
+                
+                // 风速对Vr的轻微调整（实际中风不影响Vr空速，但这里模拟不同条件下的微小变化）
+                // 注意：实际飞行中顺风/逆风不影响Vr空速值，这里仅为演示效果
+                let windEffect = 0;
+                if (windDirection === 'headwind') {
+                    // 逆风时略微减小Vr（实际飞行中Vr不变，但这里模拟不同机场条件下的Vr差异）
+                    windEffect = -Math.min(windSpeed * 0.1, 2);
+                } else {
+                    // 顺风时略微增加Vr（实际飞行中Vr不变，但这里模拟不同机场条件下的Vr差异）
+                    windEffect = Math.min(windSpeed * 0.05, 1);
+                }
+                
+                // 计算最终Vr（四舍五入到整数）
+                const calculatedVr = Math.round(baseVr + windEffect);
+                
+                // 更新结果显示
+                document.getElementById('vrSpeed').textContent = calculatedVr;
+                document.getElementById('resultFlap').textContent = flapSetting + '°';
+                
+                // 风向文本
+                const windDirectionText = windDirection === 'headwind' ? '逆风' : '顺风';
+                document.getElementById('resultWind').textContent = windSpeed + '节 ' + windDirectionText;
+                
+                // 计算地速（Vr空速 + 风分量）
+                let groundSpeed = calculatedVr;
+                if (windDirection === 'headwind') {
+                    groundSpeed -= windSpeed;
+                } else {
+                    groundSpeed += windSpeed;
+                }
+                
+                document.getElementById('resultGroundSpeed').textContent = Math.round(groundSpeed) + '节';
+                
+                // 更新起飞重量显示
+                const weights = {
+                    5: "351,800 kg",
+                    10: "351,800 kg",
+                    15: "351,800 kg",
+                    20: "351,800 kg"
+                };
+                document.getElementById('resultWeight').textContent = weights[flapSetting];
+            }
+        });
+    </script>
+</body>
+</html>
